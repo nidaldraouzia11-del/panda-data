@@ -39,7 +39,7 @@ async function situationOf(p) {
   const h = await zr(`/parcels/${p.id}/state-history`);
   const list = (Array.isArray(h) ? h : h.items || []).slice().sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
   const cur = [...list].reverse().find((e) => e.newState?.name === p.state?.name) || list[list.length - 1] || {};
-  const sits = (cur.situations || []).slice().sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+  const sits = list.flatMap((e) => e.situations || []).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
     .map((s) => s.situationName || s.situationDescription || "").filter((n) => n && !/appel telephonique/.test(norm(n)));
   const out = { at: Date.now(), stamp: p.lastStateUpdateAt, sit: sits[sits.length - 1] || "", hub: cur.location?.hubName || "" };
   hist.set(p.id, out);
